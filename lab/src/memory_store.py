@@ -426,9 +426,10 @@ def _extract_location(clause: str) -> str | None:
         # Pick the location closest to a positive location cue (or last known in the positive clause).
         return known[-1][0]
 
-    # Fallback for cities/places not in KNOWN_LOCATIONS
+    # Fallback for cities/places not in KNOWN_LOCATIONS (require explicit residence preposition
+    # so job switches like "chuyển sang AI researcher" are never misclassified as locations).
     fallback = re.search(
-        r"(?:đang\s+sống\s+ở|sống\s+ở|sống\s+tại|hiện\s+(?:đang\s+)?ở|đang\s+ở|chuyển\s+(?:sang|về|đến|tới)\s+(?:sống\s+ở\s+)?|nơi\s+ở\s+(?:hiện\s+tại\s+)?(?:là|:)\s*)\s*([A-ZÀ-Ỹ][^\s,.;!?]*(?:\s+[A-ZÀ-Ỹ][^\s,.;!?]*){0,3})",
+        r"(?:đang\s+sống\s+ở|sống\s+ở|sống\s+tại|hiện\s+(?:đang\s+)?ở|đang\s+ở|chuyển\s+(?:sang|về|đến|tới)\s+(?:sống\s+)?(?:ở|tại)|nơi\s+ở\s+(?:hiện\s+tại\s+)?(?:là|:)\s*)\s*([A-ZÀ-Ỹ][^\s,.;!?]*(?:\s+[A-ZÀ-Ỹ][^\s,.;!?]*){0,3})",
         clause,
     )
     if fallback:
@@ -446,7 +447,7 @@ def _extract_profession(clause: str) -> str | None:
     patterns = (
         r"\bnghề(?:\s+nghiệp)?(?:\s+(?:của\s+)?(?:mình|tôi|em)|\s+hiện\s+tại|\s+mới){0,2}\s*(?:thì\s+)?(?:vẫn\s+|hiện\s+tại\s+)?(?:là|:)\s*([^,.;!?]+)",
         r"(?:^|[:\-]\s*)nghề\s+([A-Za-zÀ-ỹ][^\s,.;!?]*(?:\s+[A-Za-zÀ-ỹ][^\s,.;!?]*){0,4})",
-        r"\b(?:mình|tôi|em|vẫn|đang|hiện\s+đang|giờ|hiện)\s+(?:đang\s+)?làm\s+([^,.;!?]+)",
+        r"\b(?:mình|tôi|em|vẫn|đang|hiện\s+đang|giờ|hiện|và)\s+(?:đang\s+)?làm\s+([^,.;!?]+)",
         r"\b(?:giờ\s+)?chuyển\s+sang\s+(?:làm\s+)?([^,.;!?]+)",
     )
     for pattern in patterns:
